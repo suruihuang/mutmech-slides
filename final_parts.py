@@ -525,7 +525,7 @@ EXPERIMENTS = {
         (('Single agent', 'One skill, one call per batch'), '21 calls, 4.17M input tokens', '359 (71.8%)'),
         (('Pipeline, no reviewer', 'One agent with the shared rules and the validator'), '21 calls, 3.73M input tokens', '383 (76.6%)'),
         (('Statement rules', 'The quote split into statements, each classed'), '21 calls, 5.21M input tokens', '395 (79.0%)'),
-        (('Keyword + agent', 'Keyword class on one-interaction quotes, the agent elsewhere'), "None; reuses the agent's labels", '412 (82.4%)'),
+        (('Routing without structure check', 'Keyword class on one-interaction quotes, the agent elsewhere'), "None; reuses the agent's labels", '412 (82.4%)'),
         (('Earlier router', 'Adds the structure check; the structure also types quotes that name nothing'), "None; reuses the agent's labels", '410 (82.0%)'),
         (('Evidence router', 'The same, but quotes that name nothing go to the agent'), "None; reuses the agent's labels", '419 (83.8%)')]),
     'analyses': (['Analysis, no model call', 'Result'], [
@@ -613,7 +613,7 @@ def _interval_rows(x, y, w, rows, lo, hi, ticks, label_w, value_room, pitch=44, 
 
 
 SYSTEMS = [('Keyword rule', 63.6, 53.1, 73.1, 318), ('Single agent', 71.8, 63.2, 80.2, 359), ('Pipeline, no reviewer', 76.6, 66.8, 85.8, 383),
-           ('Statement rules', 79.0, 70.3, 86.4, 395), ('Keyword + agent', 82.4, 74.0, 89.7, 412), ('Evidence router', 83.8, 75.3, 90.8, 419)]
+           ('Statement rules', 79.0, 70.3, 86.4, 395), ('Routing without structure check', 82.4, 74.0, 89.7, 412), ('Evidence router', 83.8, 75.3, 90.8, 419)]
 
 
 def systems_chart(only=None, hot='Evidence router'):
@@ -629,7 +629,7 @@ def systems_chart(only=None, hot='Evidence router'):
 
 def differences_chart():
     """Paired differences on the same 500 records: which gaps exclude zero."""
-    data = [('Keyword + agent against the keyword rule', 18.8, 11.8, 27.1), ('Keyword + agent against the single agent', 10.6, -2.6, 22.9),
+    data = [('Routing without structure check against the keyword rule', 18.8, 11.8, 27.1), ('Routing without structure check against the single agent', 10.6, -2.6, 22.9),
             ('Statement rules against the single agent', 7.2, -6.2, 19.6), ('Pipeline, no reviewer, against the single agent', 4.8, -7.4, 16.9),
             ('Evidence router against the earlier router', 1.8, 0.0, 3.9)]
     num = lambda v: f'{v:+.1f}'.replace('-', '−').replace('+0.0', '0.0')
@@ -697,7 +697,7 @@ def statement_bars():
 
 def overall_bars():
     """The four systems on the 500 records, the evidence router highlighted, with its three headline figures under the bars."""
-    rows = [(name, n, name == 'Evidence router') for name, _, _, _, n in SYSTEMS if name in ('Keyword rule', 'Single agent', 'Keyword + agent', 'Evidence router')]
+    rows = [(name, n, name == 'Evidence router') for name, _, _, _, n in SYSTEMS if name in ('Keyword rule', 'Single agent', 'Routing without structure check', 'Evidence router')]
     return _result('Overall mechanism identification accuracy', _rows(rows, 500),
                    [('Final accuracy', '83.8%', '', 'hot'), ('Improvement over single agent', '+12 pp', '', 'up'), ('Records requiring model calls', '~33%', '', '')])
 
