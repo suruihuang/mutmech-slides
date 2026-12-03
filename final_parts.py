@@ -145,13 +145,65 @@ def keyword_example(found=True):
     return f'<div class="fx-kw"><div>{row}</div></div>'
 
 
+def keyword_story():
+    """Keyword matching on a sentence from a story: the answer is in the words."""
+    return ('<div class="fx-box fx-story"><p>Example: Did Snow White eat the poisoned apple?</p><q>“Snow White ate the poisoned apple.”</q>'
+            '<div class="fx-story-r"><span>Keyword matching</span><i>→</i><b>Yes</b></div><p>The answer is explicitly stated and can be directly extracted.</p></div>')
+
+
 def keyword_rule():
-    """The keyword rule itself: the words it looks for in a quote and the label each gives."""
-    rules = [('salt bridge · electrostatic · ionic pair', 'electrostatic'), ('hydrogen bond · H-bond', 'hydrogen bonding'),
-             ('van der Waals · hydrophobic', 'hydrophobic'), ('stacking · cation-π · aromatic', 'aromatic'),
-             ('steric · clash', 'steric'), ('disulfide · metal', 'covalent or metal')]
-    rows = ''.join(f'<div><span>{_esc(words)}</span><i></i><em class="fl-c-teal">{_esc(label)}</em></div>' for words, label in rules)
-    return f'<div class="fx-kw fx-kwrule"><p>Keyword found in the quote <b>→</b> label. No keyword: no answer.</p>{rows}</div>'
+    """The keyword rule itself: the words it looks for in a quote and the label each gives, then one quote from the
+    dataset put through it."""
+    rules = [('salt bridge · electrostatic · ionic pair', 'Electrostatic'), ('hydrogen bond · H-bond', 'Hydrogen bonding'),
+             ('van der Waals · hydrophobic', 'Hydrophobic'), ('stacking · cation-π · aromatic', 'Aromatic'),
+             ('steric · clash', 'Steric'), ('disulfide · metal', 'Covalent or metal')]
+    rows = ''.join(f'<div class="fx-rule-r"><span>{_esc(words)}</span><i>→</i><em>{_esc(label)}</em></div>' for words, label in rules)
+    example = ('<div class="fx-rule-ex"><q>“Arg43 makes <mark>hydrogen bonds</mark> with hGH Asp171 and Thr175 …”</q>'
+               '<div><i>→</i><b>Hydrogen bonding</b></div></div>')
+    return f'<div class="fx-box fx-rule">{rows}{example}</div>'
+
+
+def _stats(stats):
+    """Figures in a row: (what it is, the figure, a line under it or '')."""
+    return '<div class="fx-stats">' + ''.join(f'<div><span>{_esc(a)}</span><b>{_esc(b)}</b>{f"<em>{_esc(c)}</em>" if c else ""}</div>' for a, b, c in stats) + '</div>'
+
+
+def keyword_stats():
+    """What the keyword rule scores on the 500 records: overall, where one interaction is named, and where it has no answer."""
+    return _stats([('Overall accuracy', '63.6%', '318 / 500 correct'), ('One interaction named', '82%', 'Accuracy'), ('No keyword found', '94', 'Records without an answer')])
+
+
+def agent_story():
+    """The story sentence that does not state the answer, and what each of the two readers does with it."""
+    return ('<div class="fx-box fx-fork"><q>“She took one bite and fell to the floor.”</q><div class="fx-fork-c">'
+            '<div class="fx-no"><i>↓</i><strong>Keyword matching</strong><span>No answer</span></div>'
+            '<div class="fx-yes"><i>↓</i><strong>LLM agent</strong><span>Interpret the context</span></div></div></div>')
+
+
+def agent_quote():
+    """The same situation in the dataset: a quote that names no interaction, and what each reader does with it."""
+    return ('<div class="fx-box fx-pair"><q>“… hGH Arg64 interacts with Asp164 and Glu44 of the receptor.”</q>'
+            '<div class="fx-pair-r"><span>Keyword rule</span><i>→</i><span>No answer</span></div>'
+            '<div class="fx-pair-r"><span>LLM agent</span><i>→</i><span>Analyze the evidence</span></div></div>')
+
+
+def baseline_bars():
+    """The two baselines on the 500 records: share of records with the right label, as two bars on one scale."""
+    rows = [('Keyword rule', 318, False), ('Single agent', 359, True)]
+    out = ''.join(f'<div class="fx-bars-r"><div><strong>{_esc(name)}</strong><b>{100 * n / 500:.1f}%</b></div>'
+                  f'<div class="fx-bars-t" title="{_esc(name)}: {n} of 500 correct, {100 * n / 500:.1f}%"><i class="{"hot" if hot else ""}" style="width:{100 * n / 500:.1f}%"></i></div>'
+                  f'<span>{n} / 500 correct</span></div>' for name, n, hot in rows)
+    return f'<div class="fx-box fx-bars"><strong>Baseline accuracy comparison</strong>{out}<p>Overall improvement: 8.2 percentage points.</p></div>'
+
+
+def consistency_stats():
+    """How far two separate runs of the single agent agree on the records both of them labelled."""
+    return _stats([('Overlapping records', '99', ''), ('Matching labels', '95', ''), ('Inter-run agreement', '96.0%', '')])
+
+
+def subhead(title):
+    """A heading inside a section, for a second topic under the same number."""
+    return f'<div class="fx-sub">{_esc(title)}</div>'
 
 
 def structure_flow():
@@ -288,6 +340,23 @@ def setup_flow():
     body += _box(774, 152, 276, 72, 'Correct if the two labels match', [], 'green')
     body += _link(400, 58, 462, 58, 'gold') + _link(712, 58, 774, 58, 'teal') + _link(400, 188, 774, 188, 'slate') + _down(912, 94, 912, 152, 'indigo')
     return _figure(1050, 228, body, 'A method takes the quote, the mutation and the PDB entry of one record and returns a mechanism label, which is correct if it matches the hand-assigned reference label that the method never sees')
+
+
+def quote_categories():
+    """The 500 records in three categories by what the quote names, one row each: the category, its count and share,
+    and a quote from the dataset with the interaction words marked. A bar of the three shares closes the figure."""
+    cats = [('Explicit', 'One interaction named', 323, 'gold', '“Arg43 makes <mark>hydrogen bonds</mark> with hGH Asp171 and Thr175 …”',
+             'The interaction is directly stated and can be extracted.'),
+            ('Multiple candidates', 'Several interactions named', 83, 'blue', '“… Asp49 forms two <mark>salt bridges</mark> and two <mark>hydrogen bonds</mark> with four conserved TEM-1 residues …”',
+             'Multiple interactions are mentioned. Further analysis is needed to identify the relevant one.'),
+            ('Implicit', 'No interaction type named', 94, 'magenta', '“… hGH Arg64 interacts with Asp164 and Glu44 of the receptor.”',
+             'The interaction type is not explicitly stated and needs to be inferred.')]
+    total = sum(c[2] for c in cats)
+    rows = ''.join(f'<div class="fx-cat fl-c-{color}"><div class="fx-cat-h"><div><strong>{_esc(name)}</strong><span>{_esc(sub)}</span></div>'
+                   f'<div class="fx-cat-n"><b>{n}</b><i>{100 * n / total:.1f}%</i></div></div><div class="fx-cat-q"><q>{quote}</q><span>{_esc(note)}</span></div></div>'
+                   for name, sub, n, color, quote, note in cats)
+    bar = ''.join(f'<i class="fl-c-{color}" style="flex:{n}"></i>' for _, _, n, color, _, _ in cats)
+    return f'<div class="fx-cats">{rows}<div class="fx-cats-bar">{bar}</div><p>Distribution across the {total} quotes.</p></div>'
 
 
 def quote_kinds():

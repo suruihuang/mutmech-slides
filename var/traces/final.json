@@ -1,6 +1,6 @@
 {
   "files": {
-    "final.py": "from edtrace import text  # @hide\nfrom pipeline_parts import flow_input, flow_processing, flow_output  # @hide\nfrom final_parts import demo_link, part_banner, section, harness_flow, title_block, question, term, terms_figure, mechanism_labels, analogy, keyword_example, keyword_rule, structure_flow, retrieval_flow, retrieval_results, setup_flow, quote_kinds, lists, systems_chart, structure_chart, routes_chart, statement_chart  # @hide\n# @hide\n# @hide\ndef main():  # @hide\n    text(title_block('MutMech: Reading the Mechanism of a Mutation out of the Literature'))\n    text(section('RQ', 'Motivation and Research Question', 'brand'))\n    text('Many papers, biomedical ones above all, explain their findings in prose that is not clear-cut. Why a mutation changes binding is one such explanation.')\n    text('If the mechanism could be read straight out of the quote that explains it, nobody would have to work it out by hand.')\n    text(question('Can an LLM agent work out the mechanism of a mutation from the literature quote alone?'))\n    text('Before the details, let us get familiar with a few terms.')\n    text(part_banner(0))\n    text(section('0.1', 'Terminology'))\n    text(terms_figure())\n    text(term('Mutation'))\n    text(term('PDB'))\n    text(term('Mechanism'))\n    text(mechanism_labels())\n    text(part_banner(1))\n    text(section('1.1', 'What the Harness Does'))\n    text('From this motivation we built a harness on Codex. It takes a paper, finds the quotes about a mutation, works out the mechanism each quote explains, and shows it on the structure.')\n    text(harness_flow())\n    text('- Only one step calls the LLM agent. Every other step is a tool that calls no model.')\n    text(demo_link())\n    text(part_banner(2))\n    text(section('2.1', 'Setup: The Task and How We Score It'))\n    text('A paper is many quotes put together, so we start with one quote at a time.')\n    text('The task: given a quote and the mutation it describes, name the mechanism.')\n    text(setup_flow())\n    text('- Every method runs on the same 500 records. Accuracy is the share of them it labels correctly.')\n    text(section('2.2', 'Dataset'))\n    text('The dataset is 500 records, each a quote with its mutation and PDB entry.')\n    text('Some quotes say it outright, like a + b = c. Others never name it, or bury it among other information.')\n    text(analogy())\n    text('Counted over the 500 quotes:')\n    text(quote_kinds())\n    text(section('2.3', 'Baseline 1: The Keyword Rule'))\n    text('Given this range of complexity, we start with the simplest case.')\n    text('If a quote mentions a keyword for a mechanism, can we get the mechanism from the keyword alone?')\n    text(keyword_rule())\n    text(keyword_example(found=True))\n    text('- **63.6% right** over the 500. 82% right when the quote names one interaction, and no answer for the 94 quotes that name none.')\n    text(section('2.4', 'Baseline 2: A Single Agent'))\n    text('But the keyword rule cannot handle a quote like this one:')\n    text(keyword_example(found=False))\n    text('So we test a plain single agent, with nothing added: can it work out the mechanism when the quote does not name it?')\n    text(systems_chart(only=('Keyword rule', 'Single agent'), hot=None))\n    text('- **71.8% right.** One run of the 500. Two separate runs agree on 95 of the 99 records they share.')\n    text(section('2.5', 'Improved Method: Adding the Structure'))\n    text('When a quote names several interactions, the text alone cannot tell which one involves the mutated residue. The PDB structure can.')\n    text(structure_flow())\n    text(structure_chart())\n    text(section('2.6', 'Routing: Each Method Where It Works'))\n    text('In the end we route: what the quote names decides which method reads it.')\n    text(routes_chart())\n    text(section('2.7', 'Results'))\n    text(systems_chart(only=('Keyword rule', 'Single agent', 'Keyword + agent', 'Evidence router')))\n    text('- **83.8% right, 419 of 500**, with a model call on about a third of the records.')\n    text('- Clearly outside the noise: keyword + agent against the keyword rule, +18.8 points. Routing against the single agent is about +10 points, but its interval includes zero.')\n    text(section('2.8', 'Why the Quote Alone Is Often Not Enough'))\n    text(statement_chart())\n    text(section('2.9', 'Findings'))\n    text('We also tried more complex systems. They did not raise accuracy.')\n    text(lists(('Helped', 'green', ['Reading the keyword when the quote names one interaction', 'Asking the structure when the quote names several']), ('Did not help', 'coral', ['A reviewer agent: no label changed, about three times the tokens', 'A stricter version that could answer \"cannot tell\": 49% of its records left unanswered'])))\n    text('- When the quote is enough, skipping the model is more accurate and cheaper.')\n    text(part_banner(3))\n    text(section('3.1', 'Paper Retrieval and Mutation Extraction'))\n    text('Everything so far is the base case. The table has 1,133 records, gathered by hand, and we need more. So we added a separate preprocessing pipeline, not yet fully connected.')\n    text(retrieval_flow())\n    text('Preliminary results:')\n    text(retrieval_results())\n    text(part_banner(4))\n    text(section('4.1', 'Demo: A Whole Paper'))\n    text('A paper holds many quotes. For each one we find its mutation and its mechanism, and show the structure.')\n    text(flow_input([('Paper PDF', 'Clackson et al. 1998', 'quote', 'gold'), ('PDB structures', 'cached locally', 'complex', 'blue')]))\n    text(flow_processing([('Extract', 'the mutations', 'find'), ('Identify', 'the PDB entry', 'complex'), ('Place', 'on the structure', 'site')], inputs=('gold', 'blue'), colors=('green', 'blue', 'magenta')))\n    text(flow_output([('Mutation', 'D364A, chain B', 'mutation', 'rose'), ('PDB entry', '1A22', 'complex', 'blue'), ('Check', 'wild type matches', 'check', 'green')]))\n    text('- Live, in the MutMech GUI: 45 mutations found in this paper, 43 confirmed on the structure, each then labelled.')\n    text(section('4.2', 'Limitations'))\n    text('- The 8 labels are our mapping of 74 curator tags; the curators have not confirmed it.')\n    text('- New data and the structure view still need a human check.')\n"
+    "final.py": "from edtrace import text  # @hide\nfrom pipeline_parts import flow_input, flow_processing, flow_output  # @hide\nfrom terms_parts import before_after  # @hide\nfrom final_parts import demo_link, part_banner, section, harness_flow, title_block, question, term, terms_figure, mechanism_labels, keyword_example, keyword_rule, keyword_story, keyword_stats, agent_story, agent_quote, baseline_bars, consistency_stats, subhead, structure_flow, retrieval_flow, retrieval_results, setup_flow, quote_categories, lists, systems_chart, structure_chart, routes_chart, statement_chart  # @hide\n# @hide\n# @hide\ndef main():  # @hide\n    text(title_block('MutMech: Reading the Mechanism of a Mutation out of the Literature'))\n    text(section('RQ', 'Motivation and Research Question', 'brand'))\n    text('Biomedical papers describe their findings in natural language rather than in a structured format.')\n    text('For example, when researchers observe that a mutation changes how two proteins bind, they often explain why this change occurs in a sentence or two. This explanation describes the underlying mechanism.')\n    text('However, since these mechanisms are described in natural language, identifying them typically requires a person to read and interpret the literature.')\n    text('This leads to our research question:')\n    text(question('Can an LLM agent identify the mechanism of a mutation from a literature quote alone?'))\n    text(\"Before diving into the details, let's go over a few key terms.\")\n    text(part_banner(0))\n    text(section('0.1', 'Terminology'))\n    text(terms_figure())\n    text(term('Mutation'))\n    text(term('PDB'))\n    text(term('Mechanism'))\n    text(mechanism_labels())\n    text(part_banner(1))\n    text(section('1.1', 'What the Harness Does'))\n    text('To answer this research question, we built a harness on Codex that automates the process of identifying mutation mechanisms from the literature.')\n    text('The diagram here shows how the harness works.')\n    text(harness_flow())\n    text('We start with three inputs: a mutation, a PDB entry, and the literature evidence, which can be either a quote or a full paper.')\n    text('Given these inputs, the harness first checks whether the mutation matches the protein structure and then locates the relevant evidence in the literature.')\n    text('Once the evidence is located, the harness selects a decision route based on the information available in the quote.')\n    text('Finally, it returns three outputs: a mechanism label, an explanation of why that mechanism was selected, and a 3D visualization of the mutation site.')\n    text(\"To give you a better idea of how this works in practice, let's look at a short demonstration.\")\n    text(demo_link())\n    text(\"Now that we've seen how the harness works, let's move on to how we evaluate it.\")\n    text(part_banner(2))\n    text(section('2.1', 'Setup: The Task and How We Score It'))\n    text('Our experiment is based on a simple assumption: if we can reliably identify a mechanism from a single quote, we can potentially extend this approach to an entire paper.')\n    text('So, rather than starting with full papers, we focus on one quote at a time.')\n    text('To evaluate this approach, we use an existing dataset of 500 quotes with manually annotated and validated mechanism labels.')\n    text(setup_flow())\n    text('As shown in the diagram, each method takes a quote, its corresponding mutation, and a PDB entry as input, and analyzes the evidence to identify the underlying mechanism.')\n    text('We then compare the resulting mechanism label with the reference label to determine whether the identification is correct.')\n    text('All methods are evaluated on the same 500 records, using accuracy as the evaluation metric.')\n    text(section('2.2', 'Dataset and Experimental Assumptions'))\n    text(\"Before we get into the experiments, let's take a closer look at the dataset and the assumptions behind our evaluation.\")\n    text('We make two main assumptions. First, we assume that the mechanism labels provided by the dataset are reliable. Second, we assume that the information available in the quote, mutation, and PDB structure is sufficient to identify the underlying mechanism.')\n    text('However, when we look at the dataset more closely, we find that not all quotes are equally straightforward.')\n    text(quote_categories())\n    text('Some quotes explicitly name the interaction. In these cases, identifying the mechanism is more like information extraction.')\n    text('Some quotes mention multiple interactions, so we need to determine which one is relevant to the mutation.')\n    text('Others do not explicitly name the interaction at all, so identifying the mechanism requires further interpretation.')\n    text('Out of our 500 quotes, 323 name one interaction, 83 name multiple interactions, and 94 do not name any interaction type.')\n    text('This brings us to the next question: do we need the same method to analyze all these quotes, regardless of their complexity?')\n    text('To investigate this, we start with two simple baselines.')\n    text(section('2.3', 'Baseline 1: Keyword-Based Extraction'))\n    text('Given the different levels of quote complexity, we start with the simplest approach: keyword matching.')\n    text('**If a quote explicitly names an interaction, can we identify the mechanism from the keyword alone?**')\n    text(keyword_story())\n    text('We apply the same idea to mechanism identification by mapping interaction-related keywords to predefined mechanism labels.')\n    text(keyword_rule())\n    text('Using this approach, we achieve an overall accuracy of 63.6%, with higher accuracy for quotes that explicitly name one interaction.')\n    text(keyword_stats())\n    text('However, keyword matching has an obvious limitation: it cannot provide an answer when the interaction is not explicitly named.')\n    text(section('2.4', 'Baseline 2: A Single LLM Agent'))\n    text('So, what happens when the answer is not explicitly stated?')\n    text('Going back to our Snow White example, suppose the story only says:')\n    text(agent_story())\n    text('Instead of directly extracting the answer, we now need to interpret the available information. We encounter the same situation in our dataset.')\n    text(agent_quote())\n    text('**Can a single LLM agent identify the mechanism without any additional domain-specific skills?**')\n    text('To answer this question, we evaluate a plain LLM agent on the same 500 records and compare its performance with the keyword-based baseline.')\n    text(baseline_bars())\n    text(subhead('Agent Consistency'))\n    text('Since LLM outputs may vary across runs, we also examine whether the agent produces consistent results when given the same input.')\n    text(consistency_stats())\n    text('While the single agent improves overall accuracy, there is still room for improvement.')\n    text('**Can we improve mechanism identification by incorporating structural evidence into the analysis?**')\n    text(section('2.5', 'Improved Method: Adding the Structure'))\n    text('When a quote names several interactions, the text alone cannot tell which one involves the mutated residue. The PDB structure can.')\n    text(structure_flow())\n    text(structure_chart())\n    text(section('2.6', 'Routing: Each Method Where It Works'))\n    text('In the end we route: what the quote names decides which method reads it.')\n    text(routes_chart())\n    text(section('2.7', 'Results'))\n    text(systems_chart(only=('Keyword rule', 'Single agent', 'Keyword + agent', 'Evidence router')))\n    text('- **83.8% right, 419 of 500**, with a model call on about a third of the records.')\n    text('- Clearly outside the noise: keyword + agent against the keyword rule, +18.8 points. Routing against the single agent is about +10 points, but its interval includes zero.')\n    text(section('2.8', 'Why the Quote Alone Is Often Not Enough'))\n    text(statement_chart())\n    text(section('2.9', 'Findings'))\n    text('We also tried more complex systems. They did not raise accuracy.')\n    text(lists(('Helped', 'green', ['Reading the keyword when the quote names one interaction', 'Asking the structure when the quote names several']), ('Did not help', 'coral', ['A reviewer agent: no label changed, about three times the tokens', 'A stricter version that could answer \"cannot tell\": 49% of its records left unanswered'])))\n    text('- When the quote is enough, skipping the model is more accurate and cheaper.')\n    text(part_banner(3))\n    text(section('3.1', 'Paper Retrieval and Mutation Extraction'))\n    text('Everything so far is the base case. The table has 1,133 records, gathered by hand, and we need more. So we added a separate preprocessing pipeline, not yet fully connected.')\n    text(retrieval_flow())\n    text('Preliminary results:')\n    text(retrieval_results())\n    text(part_banner(4))\n    text(section('4.1', 'Structure View: Checking a Label by Eye'))\n    text('With the structure and the mechanism in hand, we can draw the site, so that a person can check the label by eye.')\n    text(before_after())\n    text('- The view marks the mutated residue and every residue within 4.5 \u00c5 of it, and reports when the wild type does not match the structure.')\n    text('- It is an aid for a person, not a score. The mutant side is the wild type with the missing atoms removed, not a modelled structure.')\n    text(section('4.2', 'Demo: A Whole Paper'))\n    text('A paper holds many quotes. For each one we find its mutation and its mechanism, and show the structure.')\n    text(flow_input([('Paper PDF', 'Clackson et al. 1998', 'quote', 'gold'), ('PDB structures', 'cached locally', 'complex', 'blue')]))\n    text(flow_processing([('Extract', 'the mutations', 'find'), ('Identify', 'the PDB entry', 'complex'), ('Place', 'on the structure', 'site')], inputs=('gold', 'blue'), colors=('green', 'blue', 'magenta')))\n    text(flow_output([('Mutation', 'D364A, chain B', 'mutation', 'rose'), ('PDB entry', '1A22', 'complex', 'blue'), ('Check', 'wild type matches', 'check', 'green')]))\n    text('- Live, in the MutMech GUI: 45 mutations found in this paper, 43 confirmed on the structure, each then labelled.')\n    text(section('4.3', 'Limitations'))\n    text('- The 8 labels are our mapping of 74 curator tags; the curators have not confirmed it.')\n    text('- New data and the structure view still need a human check.')\n"
   },
   "hidden_line_numbers": {
     "final.py": [
@@ -9,7 +9,8 @@
       3,
       4,
       5,
-      6
+      6,
+      7
     ]
   },
   "steps": [
@@ -17,7 +18,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 6,
+          "line_number": 7,
           "function_name": "main",
           "code": "def main():  # @hide"
         }
@@ -29,7 +30,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 7,
+          "line_number": 8,
           "function_name": "main",
           "code": "text(title_block('MutMech: Reading the Mechanism of a Mutation out of the Literature'))"
         }
@@ -50,7 +51,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 8,
+          "line_number": 9,
           "function_name": "main",
           "code": "text(section('RQ', 'Motivation and Research Question', 'brand'))"
         }
@@ -71,37 +72,16 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 9,
-          "function_name": "main",
-          "code": "text('Many papers, biomedical ones above all, explain their findings in prose that is not clear-cut. Why a mutation changes binding is one such explanation.')"
-        }
-      ],
-      "env": {},
-      "renderings": [
-        {
-          "type": "markdown",
-          "data": "Many papers, biomedical ones above all, explain their findings in prose that is not clear-cut. Why a mutation changes binding is one such explanation.",
-          "style": {},
-          "external_link": null,
-          "internal_link": null,
-          "animate": false
-        }
-      ]
-    },
-    {
-      "stack": [
-        {
-          "path": "final.py",
           "line_number": 10,
           "function_name": "main",
-          "code": "text('If the mechanism could be read straight out of the quote that explains it, nobody would have to work it out by hand.')"
+          "code": "text('Biomedical papers describe their findings in natural language rather than in a structured format.')"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "markdown",
-          "data": "If the mechanism could be read straight out of the quote that explains it, nobody would have to work it out by hand.",
+          "data": "Biomedical papers describe their findings in natural language rather than in a structured format.",
           "style": {},
           "external_link": null,
           "internal_link": null,
@@ -115,14 +95,14 @@
           "path": "final.py",
           "line_number": 11,
           "function_name": "main",
-          "code": "text(question('Can an LLM agent work out the mechanism of a mutation from the literature quote alone?'))"
+          "code": "text('For example, when researchers observe that a mutation changes how two proteins bind, they often explain why this change occurs in a sentence or two. This explanation describes the underlying mechanism.')"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "markdown",
-          "data": "<div class=\"fx-q\">Can an LLM agent work out the mechanism of a mutation from the literature quote alone?</div>",
+          "data": "For example, when researchers observe that a mutation changes how two proteins bind, they often explain why this change occurs in a sentence or two. This explanation describes the underlying mechanism.",
           "style": {},
           "external_link": null,
           "internal_link": null,
@@ -136,14 +116,14 @@
           "path": "final.py",
           "line_number": 12,
           "function_name": "main",
-          "code": "text('Before the details, let us get familiar with a few terms.')"
+          "code": "text('However, since these mechanisms are described in natural language, identifying them typically requires a person to read and interpret the literature.')"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "markdown",
-          "data": "Before the details, let us get familiar with a few terms.",
+          "data": "However, since these mechanisms are described in natural language, identifying them typically requires a person to read and interpret the literature.",
           "style": {},
           "external_link": null,
           "internal_link": null,
@@ -156,6 +136,69 @@
         {
           "path": "final.py",
           "line_number": 13,
+          "function_name": "main",
+          "code": "text('This leads to our research question:')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "This leads to our research question:",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 14,
+          "function_name": "main",
+          "code": "text(question('Can an LLM agent identify the mechanism of a mutation from a literature quote alone?'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-q\">Can an LLM agent identify the mechanism of a mutation from a literature quote alone?</div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 15,
+          "function_name": "main",
+          "code": "text(\"Before diving into the details, let's go over a few key terms.\")"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "Before diving into the details, let's go over a few key terms.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 16,
           "function_name": "main",
           "code": "text(part_banner(0))"
         }
@@ -176,7 +219,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 14,
+          "line_number": 17,
           "function_name": "main",
           "code": "text(section('0.1', 'Terminology'))"
         }
@@ -197,7 +240,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 15,
+          "line_number": 18,
           "function_name": "main",
           "code": "text(terms_figure())"
         }
@@ -218,7 +261,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 16,
+          "line_number": 19,
           "function_name": "main",
           "code": "text(term('Mutation'))"
         }
@@ -239,7 +282,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 17,
+          "line_number": 20,
           "function_name": "main",
           "code": "text(term('PDB'))"
         }
@@ -260,7 +303,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 18,
+          "line_number": 21,
           "function_name": "main",
           "code": "text(term('Mechanism'))"
         }
@@ -281,7 +324,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 19,
+          "line_number": 22,
           "function_name": "main",
           "code": "text(mechanism_labels())"
         }
@@ -302,7 +345,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 20,
+          "line_number": 23,
           "function_name": "main",
           "code": "text(part_banner(1))"
         }
@@ -323,7 +366,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 21,
+          "line_number": 24,
           "function_name": "main",
           "code": "text(section('1.1', 'What the Harness Does'))"
         }
@@ -344,16 +387,16 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 22,
+          "line_number": 25,
           "function_name": "main",
-          "code": "text('From this motivation we built a harness on Codex. It takes a paper, finds the quotes about a mutation, works out the mechanism each quote explains, and shows it on the structure.')"
+          "code": "text('To answer this research question, we built a harness on Codex that automates the process of identifying mutation mechanisms from the literature.')"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "markdown",
-          "data": "From this motivation we built a harness on Codex. It takes a paper, finds the quotes about a mutation, works out the mechanism each quote explains, and shows it on the structure.",
+          "data": "To answer this research question, we built a harness on Codex that automates the process of identifying mutation mechanisms from the literature.",
           "style": {},
           "external_link": null,
           "internal_link": null,
@@ -365,7 +408,28 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 23,
+          "line_number": 26,
+          "function_name": "main",
+          "code": "text('The diagram here shows how the harness works.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "The diagram here shows how the harness works.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 27,
           "function_name": "main",
           "code": "text(harness_flow())"
         }
@@ -386,16 +450,16 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 24,
+          "line_number": 28,
           "function_name": "main",
-          "code": "text('- Only one step calls the LLM agent. Every other step is a tool that calls no model.')"
+          "code": "text('We start with three inputs: a mutation, a PDB entry, and the literature evidence, which can be either a quote or a full paper.')"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "markdown",
-          "data": "- Only one step calls the LLM agent. Every other step is a tool that calls no model.",
+          "data": "We start with three inputs: a mutation, a PDB entry, and the literature evidence, which can be either a quote or a full paper.",
           "style": {},
           "external_link": null,
           "internal_link": null,
@@ -407,7 +471,91 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 25,
+          "line_number": 29,
+          "function_name": "main",
+          "code": "text('Given these inputs, the harness first checks whether the mutation matches the protein structure and then locates the relevant evidence in the literature.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "Given these inputs, the harness first checks whether the mutation matches the protein structure and then locates the relevant evidence in the literature.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 30,
+          "function_name": "main",
+          "code": "text('Once the evidence is located, the harness selects a decision route based on the information available in the quote.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "Once the evidence is located, the harness selects a decision route based on the information available in the quote.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 31,
+          "function_name": "main",
+          "code": "text('Finally, it returns three outputs: a mechanism label, an explanation of why that mechanism was selected, and a 3D visualization of the mutation site.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "Finally, it returns three outputs: a mechanism label, an explanation of why that mechanism was selected, and a 3D visualization of the mutation site.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 32,
+          "function_name": "main",
+          "code": "text(\"To give you a better idea of how this works in practice, let's look at a short demonstration.\")"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "To give you a better idea of how this works in practice, let's look at a short demonstration.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 33,
           "function_name": "main",
           "code": "text(demo_link())"
         }
@@ -428,7 +576,28 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 26,
+          "line_number": 34,
+          "function_name": "main",
+          "code": "text(\"Now that we've seen how the harness works, let's move on to how we evaluate it.\")"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "Now that we've seen how the harness works, let's move on to how we evaluate it.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 35,
           "function_name": "main",
           "code": "text(part_banner(2))"
         }
@@ -449,7 +618,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 27,
+          "line_number": 36,
           "function_name": "main",
           "code": "text(section('2.1', 'Setup: The Task and How We Score It'))"
         }
@@ -470,16 +639,16 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 28,
+          "line_number": 37,
           "function_name": "main",
-          "code": "text('A paper is many quotes put together, so we start with one quote at a time.')"
+          "code": "text('Our experiment is based on a simple assumption: if we can reliably identify a mechanism from a single quote, we can potentially extend this approach to an entire paper.')"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "markdown",
-          "data": "A paper is many quotes put together, so we start with one quote at a time.",
+          "data": "Our experiment is based on a simple assumption: if we can reliably identify a mechanism from a single quote, we can potentially extend this approach to an entire paper.",
           "style": {},
           "external_link": null,
           "internal_link": null,
@@ -491,16 +660,16 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 29,
+          "line_number": 38,
           "function_name": "main",
-          "code": "text('The task: given a quote and the mutation it describes, name the mechanism.')"
+          "code": "text('So, rather than starting with full papers, we focus on one quote at a time.')"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "markdown",
-          "data": "The task: given a quote and the mutation it describes, name the mechanism.",
+          "data": "So, rather than starting with full papers, we focus on one quote at a time.",
           "style": {},
           "external_link": null,
           "internal_link": null,
@@ -512,7 +681,28 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 30,
+          "line_number": 39,
+          "function_name": "main",
+          "code": "text('To evaluate this approach, we use an existing dataset of 500 quotes with manually annotated and validated mechanism labels.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "To evaluate this approach, we use an existing dataset of 500 quotes with manually annotated and validated mechanism labels.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 40,
           "function_name": "main",
           "code": "text(setup_flow())"
         }
@@ -533,226 +723,16 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 31,
-          "function_name": "main",
-          "code": "text('- Every method runs on the same 500 records. Accuracy is the share of them it labels correctly.')"
-        }
-      ],
-      "env": {},
-      "renderings": [
-        {
-          "type": "markdown",
-          "data": "- Every method runs on the same 500 records. Accuracy is the share of them it labels correctly.",
-          "style": {},
-          "external_link": null,
-          "internal_link": null,
-          "animate": false
-        }
-      ]
-    },
-    {
-      "stack": [
-        {
-          "path": "final.py",
-          "line_number": 32,
-          "function_name": "main",
-          "code": "text(section('2.2', 'Dataset'))"
-        }
-      ],
-      "env": {},
-      "renderings": [
-        {
-          "type": "markdown",
-          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>2.2</b><span>Dataset</span></h2>",
-          "style": {},
-          "external_link": null,
-          "internal_link": null,
-          "animate": false
-        }
-      ]
-    },
-    {
-      "stack": [
-        {
-          "path": "final.py",
-          "line_number": 33,
-          "function_name": "main",
-          "code": "text('The dataset is 500 records, each a quote with its mutation and PDB entry.')"
-        }
-      ],
-      "env": {},
-      "renderings": [
-        {
-          "type": "markdown",
-          "data": "The dataset is 500 records, each a quote with its mutation and PDB entry.",
-          "style": {},
-          "external_link": null,
-          "internal_link": null,
-          "animate": false
-        }
-      ]
-    },
-    {
-      "stack": [
-        {
-          "path": "final.py",
-          "line_number": 34,
-          "function_name": "main",
-          "code": "text('Some quotes say it outright, like a + b = c. Others never name it, or bury it among other information.')"
-        }
-      ],
-      "env": {},
-      "renderings": [
-        {
-          "type": "markdown",
-          "data": "Some quotes say it outright, like a + b = c. Others never name it, or bury it among other information.",
-          "style": {},
-          "external_link": null,
-          "internal_link": null,
-          "animate": false
-        }
-      ]
-    },
-    {
-      "stack": [
-        {
-          "path": "final.py",
-          "line_number": 35,
-          "function_name": "main",
-          "code": "text(analogy())"
-        }
-      ],
-      "env": {},
-      "renderings": [
-        {
-          "type": "markdown",
-          "data": "<div class=\"fx-an\"><div></div><div class=\"fx-an-h\">In a story: did she eat the apple?</div><div class=\"fx-an-h\">In a paper: which interaction?</div><div class=\"fx-an-k fl-c-green\">Stated</div><div class=\"fx-an-c fl-c-green\"><q>\u201cSnow White ate the poisoned apple.\u201d</q><span>Find the words and read the answer off.</span></div><div class=\"fx-an-c fl-c-green\"><q>\u201cArg43 makes hydrogen bonds with hGH Asp171 and Thr175 \u2026\u201d</q><span>The interaction is named: hydrogen bonds.</span></div><div class=\"fx-an-k fl-c-gold\">Not stated</div><div class=\"fx-an-c fl-c-gold\"><q>\u201cShe took one bite and fell to the floor.\u201d</q><span>The answer has to be inferred.</span></div><div class=\"fx-an-c fl-c-gold\"><q>\u201c\u2026 hGH Arg64 interacts with Asp164 and Glu44 of the receptor.\u201d</q><span>No interaction is named. It has to be inferred.</span></div></div>",
-          "style": {},
-          "external_link": null,
-          "internal_link": null,
-          "animate": false
-        }
-      ]
-    },
-    {
-      "stack": [
-        {
-          "path": "final.py",
-          "line_number": 36,
-          "function_name": "main",
-          "code": "text('Counted over the 500 quotes:')"
-        }
-      ],
-      "env": {},
-      "renderings": [
-        {
-          "type": "markdown",
-          "data": "Counted over the 500 quotes:",
-          "style": {},
-          "external_link": null,
-          "internal_link": null,
-          "animate": false
-        }
-      ]
-    },
-    {
-      "stack": [
-        {
-          "path": "final.py",
-          "line_number": 37,
-          "function_name": "main",
-          "code": "text(quote_kinds())"
-        }
-      ],
-      "env": {},
-      "renderings": [
-        {
-          "type": "markdown",
-          "data": "<div class=\"fx-kinds\"><div class=\"fx-kinds-bar\"><i class=\"fl-c-gold\" style=\"flex:323\"></i><i class=\"fl-c-blue\" style=\"flex:83\"></i><i class=\"fl-c-magenta\" style=\"flex:94\"></i></div><div class=\"fx-cards fx-n3\"><div class=\"fx-card fl-c-gold\"><b>323</b><strong>The quote names one interaction</strong><span>\u201c\u2026 makes hydrogen bonds with \u2026\u201d</span></div><div class=\"fx-card fl-c-blue\"><b>83</b><strong>The quote names several</strong><span>two or more interaction words in one quote</span></div><div class=\"fx-card fl-c-magenta\"><b>94</b><strong>The quote names none</strong><span>\u201c\u2026 interacts with \u2026\u201d</span></div></div></div>",
-          "style": {},
-          "external_link": null,
-          "internal_link": null,
-          "animate": false
-        }
-      ]
-    },
-    {
-      "stack": [
-        {
-          "path": "final.py",
-          "line_number": 38,
-          "function_name": "main",
-          "code": "text(section('2.3', 'Baseline 1: The Keyword Rule'))"
-        }
-      ],
-      "env": {},
-      "renderings": [
-        {
-          "type": "markdown",
-          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>2.3</b><span>Baseline 1: The Keyword Rule</span></h2>",
-          "style": {},
-          "external_link": null,
-          "internal_link": null,
-          "animate": false
-        }
-      ]
-    },
-    {
-      "stack": [
-        {
-          "path": "final.py",
-          "line_number": 39,
-          "function_name": "main",
-          "code": "text('Given this range of complexity, we start with the simplest case.')"
-        }
-      ],
-      "env": {},
-      "renderings": [
-        {
-          "type": "markdown",
-          "data": "Given this range of complexity, we start with the simplest case.",
-          "style": {},
-          "external_link": null,
-          "internal_link": null,
-          "animate": false
-        }
-      ]
-    },
-    {
-      "stack": [
-        {
-          "path": "final.py",
-          "line_number": 40,
-          "function_name": "main",
-          "code": "text('If a quote mentions a keyword for a mechanism, can we get the mechanism from the keyword alone?')"
-        }
-      ],
-      "env": {},
-      "renderings": [
-        {
-          "type": "markdown",
-          "data": "If a quote mentions a keyword for a mechanism, can we get the mechanism from the keyword alone?",
-          "style": {},
-          "external_link": null,
-          "internal_link": null,
-          "animate": false
-        }
-      ]
-    },
-    {
-      "stack": [
-        {
-          "path": "final.py",
           "line_number": 41,
           "function_name": "main",
-          "code": "text(keyword_rule())"
+          "code": "text('As shown in the diagram, each method takes a quote, its corresponding mutation, and a PDB entry as input, and analyzes the evidence to identify the underlying mechanism.')"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "markdown",
-          "data": "<div class=\"fx-kw fx-kwrule\"><p>Keyword found in the quote <b>\u2192</b> label. No keyword: no answer.</p><div><span>salt bridge \u00b7 electrostatic \u00b7 ionic pair</span><i></i><em class=\"fl-c-teal\">electrostatic</em></div><div><span>hydrogen bond \u00b7 H-bond</span><i></i><em class=\"fl-c-teal\">hydrogen bonding</em></div><div><span>van der Waals \u00b7 hydrophobic</span><i></i><em class=\"fl-c-teal\">hydrophobic</em></div><div><span>stacking \u00b7 cation-\u03c0 \u00b7 aromatic</span><i></i><em class=\"fl-c-teal\">aromatic</em></div><div><span>steric \u00b7 clash</span><i></i><em class=\"fl-c-teal\">steric</em></div><div><span>disulfide \u00b7 metal</span><i></i><em class=\"fl-c-teal\">covalent or metal</em></div></div>",
+          "data": "As shown in the diagram, each method takes a quote, its corresponding mutation, and a PDB entry as input, and analyzes the evidence to identify the underlying mechanism.",
           "style": {},
           "external_link": null,
           "internal_link": null,
@@ -766,14 +746,14 @@
           "path": "final.py",
           "line_number": 42,
           "function_name": "main",
-          "code": "text(keyword_example(found=True))"
+          "code": "text('We then compare the resulting mechanism label with the reference label to determine whether the identification is correct.')"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "markdown",
-          "data": "<div class=\"fx-kw\"><div><q>\u201cArg43 makes <mark>hydrogen bonds</mark> with hGH Asp171 and Thr175 \u2026\u201d</q><i></i><em class=\"fl-c-teal\">hydrogen bonding</em></div></div>",
+          "data": "We then compare the resulting mechanism label with the reference label to determine whether the identification is correct.",
           "style": {},
           "external_link": null,
           "internal_link": null,
@@ -787,14 +767,14 @@
           "path": "final.py",
           "line_number": 43,
           "function_name": "main",
-          "code": "text('- **63.6% right** over the 500. 82% right when the quote names one interaction, and no answer for the 94 quotes that name none.')"
+          "code": "text('All methods are evaluated on the same 500 records, using accuracy as the evaluation metric.')"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "markdown",
-          "data": "- **63.6% right** over the 500. 82% right when the quote names one interaction, and no answer for the 94 quotes that name none.",
+          "data": "All methods are evaluated on the same 500 records, using accuracy as the evaluation metric.",
           "style": {},
           "external_link": null,
           "internal_link": null,
@@ -808,14 +788,14 @@
           "path": "final.py",
           "line_number": 44,
           "function_name": "main",
-          "code": "text(section('2.4', 'Baseline 2: A Single Agent'))"
+          "code": "text(section('2.2', 'Dataset and Experimental Assumptions'))"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "markdown",
-          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>2.4</b><span>Baseline 2: A Single Agent</span></h2>",
+          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>2.2</b><span>Dataset and Experimental Assumptions</span></h2>",
           "style": {},
           "external_link": null,
           "internal_link": null,
@@ -829,14 +809,14 @@
           "path": "final.py",
           "line_number": 45,
           "function_name": "main",
-          "code": "text('But the keyword rule cannot handle a quote like this one:')"
+          "code": "text(\"Before we get into the experiments, let's take a closer look at the dataset and the assumptions behind our evaluation.\")"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "markdown",
-          "data": "But the keyword rule cannot handle a quote like this one:",
+          "data": "Before we get into the experiments, let's take a closer look at the dataset and the assumptions behind our evaluation.",
           "style": {},
           "external_link": null,
           "internal_link": null,
@@ -850,14 +830,14 @@
           "path": "final.py",
           "line_number": 46,
           "function_name": "main",
-          "code": "text(keyword_example(found=False))"
+          "code": "text('We make two main assumptions. First, we assume that the mechanism labels provided by the dataset are reliable. Second, we assume that the information available in the quote, mutation, and PDB structure is sufficient to identify the underlying mechanism.')"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "markdown",
-          "data": "<div class=\"fx-kw\"><div><q>\u201c\u2026 hGH Arg64 interacts with Asp164 and Glu44 of the receptor.\u201d</q><i></i><em class=\"fl-c-slate\">no keyword: no answer</em></div></div>",
+          "data": "We make two main assumptions. First, we assume that the mechanism labels provided by the dataset are reliable. Second, we assume that the information available in the quote, mutation, and PDB structure is sufficient to identify the underlying mechanism.",
           "style": {},
           "external_link": null,
           "internal_link": null,
@@ -871,14 +851,14 @@
           "path": "final.py",
           "line_number": 47,
           "function_name": "main",
-          "code": "text('So we test a plain single agent, with nothing added: can it work out the mechanism when the quote does not name it?')"
+          "code": "text('However, when we look at the dataset more closely, we find that not all quotes are equally straightforward.')"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "markdown",
-          "data": "So we test a plain single agent, with nothing added: can it work out the mechanism when the quote does not name it?",
+          "data": "However, when we look at the dataset more closely, we find that not all quotes are equally straightforward.",
           "style": {},
           "external_link": null,
           "internal_link": null,
@@ -892,14 +872,14 @@
           "path": "final.py",
           "line_number": 48,
           "function_name": "main",
-          "code": "text(systems_chart(only=('Keyword rule', 'Single agent'), hot=None))"
+          "code": "text(quote_categories())"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "markdown",
-          "data": "<div class=\"fl fl-fig\"><svg viewBox=\"0 0 1050 150\" role=\"img\" aria-label=\"On the first 500 records: Keyword rule 63.6 percent, Single agent 71.8 percent; every interval spans about 8 to 10 points either way\"><text class=\"ch-h\" x=\"0\" y=\"14\">Primary label right, of 500 records, with the 95% interval</text><path class=\"ch-grid\" d=\"M230.0 28V124\"/><text class=\"ch-a ch-mid\" x=\"230.0\" y=\"142\">40%</text><path class=\"ch-grid\" d=\"M338.3 28V124\"/><text class=\"ch-a ch-mid\" x=\"338.3\" y=\"142\">50%</text><path class=\"ch-grid\" d=\"M446.7 28V124\"/><text class=\"ch-a ch-mid\" x=\"446.7\" y=\"142\">60%</text><path class=\"ch-grid\" d=\"M555.0 28V124\"/><text class=\"ch-a ch-mid\" x=\"555.0\" y=\"142\">70%</text><path class=\"ch-grid\" d=\"M663.3 28V124\"/><text class=\"ch-a ch-mid\" x=\"663.3\" y=\"142\">80%</text><path class=\"ch-grid\" d=\"M771.7 28V124\"/><text class=\"ch-a ch-mid\" x=\"771.7\" y=\"142\">90%</text><path class=\"ch-grid\" d=\"M880.0 28V124\"/><text class=\"ch-a ch-mid\" x=\"880.0\" y=\"142\">100%</text><text class=\"ch-t ch-end\" x=\"216\" y=\"61.0\">Keyword rule</text><g><title>Keyword rule: 63.6%  \u00b7  318</title><path class=\"ch-line ch-dim\" d=\"M371.9 56.0H588.6\"/><circle class=\"ch-dot ch-dim\" cx=\"485.7\" cy=\"56.0\" r=\"6.5\"/><rect class=\"ch-hit\" x=\"230\" y=\"34.0\" width=\"650\" height=\"44\"/></g><text class=\"ch-v\" x=\"896\" y=\"61.0\">63.6%  \u00b7  318</text><text class=\"ch-t ch-end\" x=\"216\" y=\"105.0\">Single agent</text><g><title>Single agent: 71.8%  \u00b7  359</title><path class=\"ch-line ch-dim\" d=\"M481.3 100.0H665.5\"/><circle class=\"ch-dot ch-dim\" cx=\"574.5\" cy=\"100.0\" r=\"6.5\"/><rect class=\"ch-hit\" x=\"230\" y=\"78.0\" width=\"650\" height=\"44\"/></g><text class=\"ch-v\" x=\"896\" y=\"105.0\">71.8%  \u00b7  359</text></svg></div>",
+          "data": "<div class=\"fx-cats\"><div class=\"fx-cat fl-c-gold\"><div class=\"fx-cat-h\"><div><strong>Explicit</strong><span>One interaction named</span></div><div class=\"fx-cat-n\"><b>323</b><i>64.6%</i></div></div><div class=\"fx-cat-q\"><q>\u201cArg43 makes <mark>hydrogen bonds</mark> with hGH Asp171 and Thr175 \u2026\u201d</q><span>The interaction is directly stated and can be extracted.</span></div></div><div class=\"fx-cat fl-c-blue\"><div class=\"fx-cat-h\"><div><strong>Multiple candidates</strong><span>Several interactions named</span></div><div class=\"fx-cat-n\"><b>83</b><i>16.6%</i></div></div><div class=\"fx-cat-q\"><q>\u201c\u2026 Asp49 forms two <mark>salt bridges</mark> and two <mark>hydrogen bonds</mark> with four conserved TEM-1 residues \u2026\u201d</q><span>Multiple interactions are mentioned. Further analysis is needed to identify the relevant one.</span></div></div><div class=\"fx-cat fl-c-magenta\"><div class=\"fx-cat-h\"><div><strong>Implicit</strong><span>No interaction type named</span></div><div class=\"fx-cat-n\"><b>94</b><i>18.8%</i></div></div><div class=\"fx-cat-q\"><q>\u201c\u2026 hGH Arg64 interacts with Asp164 and Glu44 of the receptor.\u201d</q><span>The interaction type is not explicitly stated and needs to be inferred.</span></div></div><div class=\"fx-cats-bar\"><i class=\"fl-c-gold\" style=\"flex:323\"></i><i class=\"fl-c-blue\" style=\"flex:83\"></i><i class=\"fl-c-magenta\" style=\"flex:94\"></i></div><p>Distribution across the 500 quotes.</p></div>",
           "style": {},
           "external_link": null,
           "internal_link": null,
@@ -913,14 +893,14 @@
           "path": "final.py",
           "line_number": 49,
           "function_name": "main",
-          "code": "text('- **71.8% right.** One run of the 500. Two separate runs agree on 95 of the 99 records they share.')"
+          "code": "text('Some quotes explicitly name the interaction. In these cases, identifying the mechanism is more like information extraction.')"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "markdown",
-          "data": "- **71.8% right.** One run of the 500. Two separate runs agree on 95 of the 99 records they share.",
+          "data": "Some quotes explicitly name the interaction. In these cases, identifying the mechanism is more like information extraction.",
           "style": {},
           "external_link": null,
           "internal_link": null,
@@ -933,6 +913,594 @@
         {
           "path": "final.py",
           "line_number": 50,
+          "function_name": "main",
+          "code": "text('Some quotes mention multiple interactions, so we need to determine which one is relevant to the mutation.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "Some quotes mention multiple interactions, so we need to determine which one is relevant to the mutation.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 51,
+          "function_name": "main",
+          "code": "text('Others do not explicitly name the interaction at all, so identifying the mechanism requires further interpretation.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "Others do not explicitly name the interaction at all, so identifying the mechanism requires further interpretation.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 52,
+          "function_name": "main",
+          "code": "text('Out of our 500 quotes, 323 name one interaction, 83 name multiple interactions, and 94 do not name any interaction type.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "Out of our 500 quotes, 323 name one interaction, 83 name multiple interactions, and 94 do not name any interaction type.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 53,
+          "function_name": "main",
+          "code": "text('This brings us to the next question: do we need the same method to analyze all these quotes, regardless of their complexity?')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "This brings us to the next question: do we need the same method to analyze all these quotes, regardless of their complexity?",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 54,
+          "function_name": "main",
+          "code": "text('To investigate this, we start with two simple baselines.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "To investigate this, we start with two simple baselines.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 55,
+          "function_name": "main",
+          "code": "text(section('2.3', 'Baseline 1: Keyword-Based Extraction'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>2.3</b><span>Baseline 1: Keyword-Based Extraction</span></h2>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 56,
+          "function_name": "main",
+          "code": "text('Given the different levels of quote complexity, we start with the simplest approach: keyword matching.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "Given the different levels of quote complexity, we start with the simplest approach: keyword matching.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 57,
+          "function_name": "main",
+          "code": "text('**If a quote explicitly names an interaction, can we identify the mechanism from the keyword alone?**')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "**If a quote explicitly names an interaction, can we identify the mechanism from the keyword alone?**",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 58,
+          "function_name": "main",
+          "code": "text(keyword_story())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-box fx-story\"><p>Example: Did Snow White eat the poisoned apple?</p><q>\u201cSnow White ate the poisoned apple.\u201d</q><div class=\"fx-story-r\"><span>Keyword matching</span><i>\u2192</i><b>Yes</b></div><p>The answer is explicitly stated and can be directly extracted.</p></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 59,
+          "function_name": "main",
+          "code": "text('We apply the same idea to mechanism identification by mapping interaction-related keywords to predefined mechanism labels.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "We apply the same idea to mechanism identification by mapping interaction-related keywords to predefined mechanism labels.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 60,
+          "function_name": "main",
+          "code": "text(keyword_rule())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-box fx-rule\"><div class=\"fx-rule-r\"><span>salt bridge \u00b7 electrostatic \u00b7 ionic pair</span><i>\u2192</i><em>Electrostatic</em></div><div class=\"fx-rule-r\"><span>hydrogen bond \u00b7 H-bond</span><i>\u2192</i><em>Hydrogen bonding</em></div><div class=\"fx-rule-r\"><span>van der Waals \u00b7 hydrophobic</span><i>\u2192</i><em>Hydrophobic</em></div><div class=\"fx-rule-r\"><span>stacking \u00b7 cation-\u03c0 \u00b7 aromatic</span><i>\u2192</i><em>Aromatic</em></div><div class=\"fx-rule-r\"><span>steric \u00b7 clash</span><i>\u2192</i><em>Steric</em></div><div class=\"fx-rule-r\"><span>disulfide \u00b7 metal</span><i>\u2192</i><em>Covalent or metal</em></div><div class=\"fx-rule-ex\"><q>\u201cArg43 makes <mark>hydrogen bonds</mark> with hGH Asp171 and Thr175 \u2026\u201d</q><div><i>\u2192</i><b>Hydrogen bonding</b></div></div></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 61,
+          "function_name": "main",
+          "code": "text('Using this approach, we achieve an overall accuracy of 63.6%, with higher accuracy for quotes that explicitly name one interaction.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "Using this approach, we achieve an overall accuracy of 63.6%, with higher accuracy for quotes that explicitly name one interaction.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 62,
+          "function_name": "main",
+          "code": "text(keyword_stats())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-stats\"><div><span>Overall accuracy</span><b>63.6%</b><em>318 / 500 correct</em></div><div><span>One interaction named</span><b>82%</b><em>Accuracy</em></div><div><span>No keyword found</span><b>94</b><em>Records without an answer</em></div></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 63,
+          "function_name": "main",
+          "code": "text('However, keyword matching has an obvious limitation: it cannot provide an answer when the interaction is not explicitly named.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "However, keyword matching has an obvious limitation: it cannot provide an answer when the interaction is not explicitly named.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 64,
+          "function_name": "main",
+          "code": "text(section('2.4', 'Baseline 2: A Single LLM Agent'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>2.4</b><span>Baseline 2: A Single LLM Agent</span></h2>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 65,
+          "function_name": "main",
+          "code": "text('So, what happens when the answer is not explicitly stated?')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "So, what happens when the answer is not explicitly stated?",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 66,
+          "function_name": "main",
+          "code": "text('Going back to our Snow White example, suppose the story only says:')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "Going back to our Snow White example, suppose the story only says:",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 67,
+          "function_name": "main",
+          "code": "text(agent_story())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-box fx-fork\"><q>\u201cShe took one bite and fell to the floor.\u201d</q><div class=\"fx-fork-c\"><div class=\"fx-no\"><i>\u2193</i><strong>Keyword matching</strong><span>No answer</span></div><div class=\"fx-yes\"><i>\u2193</i><strong>LLM agent</strong><span>Interpret the context</span></div></div></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 68,
+          "function_name": "main",
+          "code": "text('Instead of directly extracting the answer, we now need to interpret the available information. We encounter the same situation in our dataset.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "Instead of directly extracting the answer, we now need to interpret the available information. We encounter the same situation in our dataset.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 69,
+          "function_name": "main",
+          "code": "text(agent_quote())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-box fx-pair\"><q>\u201c\u2026 hGH Arg64 interacts with Asp164 and Glu44 of the receptor.\u201d</q><div class=\"fx-pair-r\"><span>Keyword rule</span><i>\u2192</i><span>No answer</span></div><div class=\"fx-pair-r\"><span>LLM agent</span><i>\u2192</i><span>Analyze the evidence</span></div></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 70,
+          "function_name": "main",
+          "code": "text('**Can a single LLM agent identify the mechanism without any additional domain-specific skills?**')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "**Can a single LLM agent identify the mechanism without any additional domain-specific skills?**",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 71,
+          "function_name": "main",
+          "code": "text('To answer this question, we evaluate a plain LLM agent on the same 500 records and compare its performance with the keyword-based baseline.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "To answer this question, we evaluate a plain LLM agent on the same 500 records and compare its performance with the keyword-based baseline.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 72,
+          "function_name": "main",
+          "code": "text(baseline_bars())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-box fx-bars\"><strong>Baseline accuracy comparison</strong><div class=\"fx-bars-r\"><div><strong>Keyword rule</strong><b>63.6%</b></div><div class=\"fx-bars-t\" title=\"Keyword rule: 318 of 500 correct, 63.6%\"><i class=\"\" style=\"width:63.6%\"></i></div><span>318 / 500 correct</span></div><div class=\"fx-bars-r\"><div><strong>Single agent</strong><b>71.8%</b></div><div class=\"fx-bars-t\" title=\"Single agent: 359 of 500 correct, 71.8%\"><i class=\"hot\" style=\"width:71.8%\"></i></div><span>359 / 500 correct</span></div><p>Overall improvement: 8.2 percentage points.</p></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 73,
+          "function_name": "main",
+          "code": "text(subhead('Agent Consistency'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-sub\">Agent Consistency</div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 74,
+          "function_name": "main",
+          "code": "text('Since LLM outputs may vary across runs, we also examine whether the agent produces consistent results when given the same input.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "Since LLM outputs may vary across runs, we also examine whether the agent produces consistent results when given the same input.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 75,
+          "function_name": "main",
+          "code": "text(consistency_stats())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fx-stats\"><div><span>Overlapping records</span><b>99</b></div><div><span>Matching labels</span><b>95</b></div><div><span>Inter-run agreement</span><b>96.0%</b></div></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 76,
+          "function_name": "main",
+          "code": "text('While the single agent improves overall accuracy, there is still room for improvement.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "While the single agent improves overall accuracy, there is still room for improvement.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 77,
+          "function_name": "main",
+          "code": "text('**Can we improve mechanism identification by incorporating structural evidence into the analysis?**')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "**Can we improve mechanism identification by incorporating structural evidence into the analysis?**",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 78,
           "function_name": "main",
           "code": "text(section('2.5', 'Improved Method: Adding the Structure'))"
         }
@@ -953,7 +1521,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 51,
+          "line_number": 79,
           "function_name": "main",
           "code": "text('When a quote names several interactions, the text alone cannot tell which one involves the mutated residue. The PDB structure can.')"
         }
@@ -974,7 +1542,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 52,
+          "line_number": 80,
           "function_name": "main",
           "code": "text(structure_flow())"
         }
@@ -995,7 +1563,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 53,
+          "line_number": 81,
           "function_name": "main",
           "code": "text(structure_chart())"
         }
@@ -1016,7 +1584,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 54,
+          "line_number": 82,
           "function_name": "main",
           "code": "text(section('2.6', 'Routing: Each Method Where It Works'))"
         }
@@ -1037,7 +1605,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 55,
+          "line_number": 83,
           "function_name": "main",
           "code": "text('In the end we route: what the quote names decides which method reads it.')"
         }
@@ -1058,7 +1626,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 56,
+          "line_number": 84,
           "function_name": "main",
           "code": "text(routes_chart())"
         }
@@ -1079,7 +1647,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 57,
+          "line_number": 85,
           "function_name": "main",
           "code": "text(section('2.7', 'Results'))"
         }
@@ -1100,7 +1668,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 58,
+          "line_number": 86,
           "function_name": "main",
           "code": "text(systems_chart(only=('Keyword rule', 'Single agent', 'Keyword + agent', 'Evidence router')))"
         }
@@ -1121,7 +1689,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 59,
+          "line_number": 87,
           "function_name": "main",
           "code": "text('- **83.8% right, 419 of 500**, with a model call on about a third of the records.')"
         }
@@ -1142,7 +1710,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 60,
+          "line_number": 88,
           "function_name": "main",
           "code": "text('- Clearly outside the noise: keyword + agent against the keyword rule, +18.8 points. Routing against the single agent is about +10 points, but its interval includes zero.')"
         }
@@ -1163,7 +1731,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 61,
+          "line_number": 89,
           "function_name": "main",
           "code": "text(section('2.8', 'Why the Quote Alone Is Often Not Enough'))"
         }
@@ -1184,7 +1752,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 62,
+          "line_number": 90,
           "function_name": "main",
           "code": "text(statement_chart())"
         }
@@ -1205,7 +1773,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 63,
+          "line_number": 91,
           "function_name": "main",
           "code": "text(section('2.9', 'Findings'))"
         }
@@ -1226,7 +1794,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 64,
+          "line_number": 92,
           "function_name": "main",
           "code": "text('We also tried more complex systems. They did not raise accuracy.')"
         }
@@ -1247,7 +1815,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 65,
+          "line_number": 93,
           "function_name": "main",
           "code": "text(lists(('Helped', 'green', ['Reading the keyword when the quote names one interaction', 'Asking the structure when the quote names several']), ('Did not help', 'coral', ['A reviewer agent: no label changed, about three times the tokens', 'A stricter version that could answer \"cannot tell\": 49% of its records left unanswered'])))"
         }
@@ -1268,7 +1836,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 66,
+          "line_number": 94,
           "function_name": "main",
           "code": "text('- When the quote is enough, skipping the model is more accurate and cheaper.')"
         }
@@ -1289,7 +1857,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 67,
+          "line_number": 95,
           "function_name": "main",
           "code": "text(part_banner(3))"
         }
@@ -1310,7 +1878,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 68,
+          "line_number": 96,
           "function_name": "main",
           "code": "text(section('3.1', 'Paper Retrieval and Mutation Extraction'))"
         }
@@ -1331,7 +1899,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 69,
+          "line_number": 97,
           "function_name": "main",
           "code": "text('Everything so far is the base case. The table has 1,133 records, gathered by hand, and we need more. So we added a separate preprocessing pipeline, not yet fully connected.')"
         }
@@ -1352,7 +1920,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 70,
+          "line_number": 98,
           "function_name": "main",
           "code": "text(retrieval_flow())"
         }
@@ -1373,7 +1941,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 71,
+          "line_number": 99,
           "function_name": "main",
           "code": "text('Preliminary results:')"
         }
@@ -1394,7 +1962,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 72,
+          "line_number": 100,
           "function_name": "main",
           "code": "text(retrieval_results())"
         }
@@ -1415,7 +1983,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 73,
+          "line_number": 101,
           "function_name": "main",
           "code": "text(part_banner(4))"
         }
@@ -1436,16 +2004,16 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 74,
+          "line_number": 102,
           "function_name": "main",
-          "code": "text(section('4.1', 'Demo: A Whole Paper'))"
+          "code": "text(section('4.1', 'Structure View: Checking a Label by Eye'))"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "markdown",
-          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>4.1</b><span>Demo: A Whole Paper</span></h2>",
+          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>4.1</b><span>Structure View: Checking a Label by Eye</span></h2>",
           "style": {},
           "external_link": null,
           "internal_link": null,
@@ -1457,7 +2025,112 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 75,
+          "line_number": 103,
+          "function_name": "main",
+          "code": "text('With the structure and the mechanism in hand, we can draw the site, so that a person can check the label by eye.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "With the structure and the mechanism in hand, we can draw the site, so that a person can check the label by eye.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 104,
+          "function_name": "main",
+          "code": "text(before_after())"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<div class=\"fl fl-fig\"><svg viewBox=\"0 0 1050 262\" role=\"img\" aria-label=\"Before the substitution Asp164 and Arg64 form a charged pair 2.9 angstrom apart; alanine has no charged group to pair with Arg64\"><g class=\"fl-c-blue\"><rect class=\"fl-n fl-zoombox\" x=\"0\" y=\"0\" width=\"480\" height=\"262\" rx=\"10\"/><text class=\"fl-v\" x=\"16\" y=\"28\">Wild type: Asp164</text></g><g class=\"fl-site\" transform=\"translate(83.6 50.0) scale(1.3)\"><path class=\"sb\" d=\"M0.0 100.2L30.5 95.3\"/><path class=\"sb\" d=\"M30.5 95.3L61.1 80.0\"/><path class=\"sb\" d=\"M61.1 80.0L91.1 72.0\"/><path class=\"sb\" d=\"M91.1 72.0L115.5 50.1\"/><path class=\"sb\" d=\"M115.5 50.1L123.9 18.1\"/><path class=\"sb\" d=\"M123.9 18.1L111.1 4.5\"/><path class=\"sb\" d=\"M123.9 18.1L146.1 0.0\"/><path class=\"sb\" d=\"M240.6 107.2L205.1 94.8\"/><path class=\"sb\" d=\"M205.1 94.8L207.1 77.0\"/><path class=\"sb\" d=\"M207.1 77.0L235.4 64.2\"/><path class=\"sb\" d=\"M207.1 77.0L180.4 75.5\"/><path class=\"sd\" d=\"M115.5 50.1L180.4 75.5\"/><text class=\"sdt\" x=\"144.3\" y=\"49.3\">2.9 \u00c5</text><path class=\"sd\" d=\"M146.1 0.0L180.4 75.5\"/><text class=\"sdt\" x=\"172.1\" y=\"24.9\">3.3 \u00c5</text><circle class=\"sa sC\" cx=\"0.0\" cy=\"100.2\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"30.5\" cy=\"95.3\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"61.1\" cy=\"80.0\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"91.1\" cy=\"72.0\" r=\"6.5\"/><circle class=\"sa sN\" cx=\"115.5\" cy=\"50.1\" r=\"8\"/><circle class=\"sa sC\" cx=\"123.9\" cy=\"18.1\" r=\"6.5\"/><circle class=\"sa sN\" cx=\"111.1\" cy=\"4.5\" r=\"8\"/><circle class=\"sa sN\" cx=\"146.1\" cy=\"0.0\" r=\"8\"/><circle class=\"sa sC\" cx=\"240.6\" cy=\"107.2\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"205.1\" cy=\"94.8\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"207.1\" cy=\"77.0\" r=\"6.5\"/><circle class=\"sa sO\" cx=\"235.4\" cy=\"64.2\" r=\"8\"/><circle class=\"sa sO\" cx=\"180.4\" cy=\"75.5\" r=\"8\"/><circle class=\"sg sg-plus\" cx=\"99.3\" cy=\"28.5\" r=\"9\"/><text class=\"sgt sg-plus\" x=\"99.3\" y=\"33.0\">+</text><circle class=\"sg sg-minus\" cx=\"229.3\" cy=\"86.3\" r=\"9\"/><text class=\"sgt sg-minus\" x=\"229.3\" y=\"90.8\">\u2212</text></g><text class=\"fl-t\" x=\"16\" y=\"228\">Arg64 of the hormone</text><text class=\"fl-t\" x=\"464\" y=\"228\" text-anchor=\"end\">Asp164 of the receptor</text><text class=\"fl-s\" x=\"16\" y=\"249\">A charged pair, 2.9 \u00c5 apart</text><g class=\"fl-c-rose\"><rect class=\"fl-n fl-zoombox\" x=\"570\" y=\"0\" width=\"480\" height=\"262\" rx=\"10\"/><text class=\"fl-v\" x=\"586\" y=\"28\">Mutant: Ala164</text></g><g class=\"fl-site\" transform=\"translate(653.6 50.0) scale(1.3)\"><path class=\"sb\" d=\"M0.0 100.2L30.5 95.3\"/><path class=\"sb\" d=\"M30.5 95.3L61.1 80.0\"/><path class=\"sb\" d=\"M61.1 80.0L91.1 72.0\"/><path class=\"sb\" d=\"M91.1 72.0L115.5 50.1\"/><path class=\"sb\" d=\"M115.5 50.1L123.9 18.1\"/><path class=\"sb\" d=\"M123.9 18.1L111.1 4.5\"/><path class=\"sb\" d=\"M123.9 18.1L146.1 0.0\"/><path class=\"sb\" d=\"M240.6 107.2L205.1 94.8\"/><circle class=\"sa sC\" cx=\"0.0\" cy=\"100.2\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"30.5\" cy=\"95.3\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"61.1\" cy=\"80.0\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"91.1\" cy=\"72.0\" r=\"6.5\"/><circle class=\"sa sN\" cx=\"115.5\" cy=\"50.1\" r=\"8\"/><circle class=\"sa sC\" cx=\"123.9\" cy=\"18.1\" r=\"6.5\"/><circle class=\"sa sN\" cx=\"111.1\" cy=\"4.5\" r=\"8\"/><circle class=\"sa sN\" cx=\"146.1\" cy=\"0.0\" r=\"8\"/><circle class=\"sa sC\" cx=\"240.6\" cy=\"107.2\" r=\"6.5\"/><circle class=\"sa sC\" cx=\"205.1\" cy=\"94.8\" r=\"6.5\"/><circle class=\"sg sg-plus\" cx=\"99.3\" cy=\"28.5\" r=\"9\"/><text class=\"sgt sg-plus\" x=\"99.3\" y=\"33.0\">+</text></g><text class=\"fl-t\" x=\"586\" y=\"228\">Arg64 of the hormone</text><text class=\"fl-t\" x=\"1034\" y=\"228\" text-anchor=\"end\">Ala164 of the receptor</text><text class=\"fl-s\" x=\"586\" y=\"249\">No charged group left to pair with Arg64</text><g class=\"fl-c-rose\"><path class=\"fl-tip\" d=\"M564 131l-8 -4.5v9z\"/><path class=\"fl-link\" d=\"M486 131H558\"/></g><g class=\"fl-c-rose\"><text class=\"fl-lab\" x=\"525\" y=\"119\" style=\"text-anchor:middle\">D \u2192 A</text></g></svg></div>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 105,
+          "function_name": "main",
+          "code": "text('- The view marks the mutated residue and every residue within 4.5 \u00c5 of it, and reports when the wild type does not match the structure.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- The view marks the mutated residue and every residue within 4.5 \u00c5 of it, and reports when the wild type does not match the structure.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 106,
+          "function_name": "main",
+          "code": "text('- It is an aid for a person, not a score. The mutant side is the wild type with the missing atoms removed, not a modelled structure.')"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "- It is an aid for a person, not a score. The mutant side is the wild type with the missing atoms removed, not a modelled structure.",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 107,
+          "function_name": "main",
+          "code": "text(section('4.2', 'Demo: A Whole Paper'))"
+        }
+      ],
+      "env": {},
+      "renderings": [
+        {
+          "type": "markdown",
+          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>4.2</b><span>Demo: A Whole Paper</span></h2>",
+          "style": {},
+          "external_link": null,
+          "internal_link": null,
+          "animate": false
+        }
+      ]
+    },
+    {
+      "stack": [
+        {
+          "path": "final.py",
+          "line_number": 108,
           "function_name": "main",
           "code": "text('A paper holds many quotes. For each one we find its mutation and its mechanism, and show the structure.')"
         }
@@ -1478,7 +2151,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 76,
+          "line_number": 109,
           "function_name": "main",
           "code": "text(flow_input([('Paper PDF', 'Clackson et al. 1998', 'quote', 'gold'), ('PDB structures', 'cached locally', 'complex', 'blue')]))"
         }
@@ -1499,7 +2172,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 77,
+          "line_number": 110,
           "function_name": "main",
           "code": "text(flow_processing([('Extract', 'the mutations', 'find'), ('Identify', 'the PDB entry', 'complex'), ('Place', 'on the structure', 'site')], inputs=('gold', 'blue'), colors=('green', 'blue', 'magenta')))"
         }
@@ -1520,7 +2193,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 78,
+          "line_number": 111,
           "function_name": "main",
           "code": "text(flow_output([('Mutation', 'D364A, chain B', 'mutation', 'rose'), ('PDB entry', '1A22', 'complex', 'blue'), ('Check', 'wild type matches', 'check', 'green')]))"
         }
@@ -1541,7 +2214,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 79,
+          "line_number": 112,
           "function_name": "main",
           "code": "text('- Live, in the MutMech GUI: 45 mutations found in this paper, 43 confirmed on the structure, each then labelled.')"
         }
@@ -1562,16 +2235,16 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 80,
+          "line_number": 113,
           "function_name": "main",
-          "code": "text(section('4.2', 'Limitations'))"
+          "code": "text(section('4.3', 'Limitations'))"
         }
       ],
       "env": {},
       "renderings": [
         {
           "type": "markdown",
-          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>4.2</b><span>Limitations</span></h2>",
+          "data": "<h2 class=\"fx-sec fl-c-brand\"><b>4.3</b><span>Limitations</span></h2>",
           "style": {},
           "external_link": null,
           "internal_link": null,
@@ -1583,7 +2256,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 81,
+          "line_number": 114,
           "function_name": "main",
           "code": "text('- The 8 labels are our mapping of 74 curator tags; the curators have not confirmed it.')"
         }
@@ -1604,7 +2277,7 @@
       "stack": [
         {
           "path": "final.py",
-          "line_number": 82,
+          "line_number": 115,
           "function_name": "main",
           "code": "text('- New data and the structure view still need a human check.')"
         }
